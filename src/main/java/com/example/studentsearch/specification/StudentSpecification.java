@@ -12,23 +12,25 @@ public class StudentSpecification {
     public static Specification<Student> build(StudentSearchRequest request) {
         return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
+            PredicateBuilder builder = new PredicateBuilder(predicates, cb, root);
 
             // Required fields
-            PredicateBuilder.addEqualIfPresent(predicates, cb, root.get("rank"), request.getRank());
-            PredicateBuilder.addLikeIfPresent(predicates, cb, root.get("name"), request.getName());
+            builder.addEqualIfPresent(Student.Fields.rank, request.getRank());
+            builder.addLikeIfPresent(Student.Fields.name, request.getName());
 
             // Optional fields
-            PredicateBuilder.addLikeIfPresent(predicates, cb, root.get("city"), request.getCity());
-            PredicateBuilder.addInIfPresent(predicates, root.get("major"), request.getMajors());
+            builder.addLikeIfPresent(Student.Fields.city, request.getCity());
+            builder.addInIfPresent(Student.Fields.major, request.getMajors());
+
             // Range fields
-            PredicateBuilder.addBetweenIfPresent(predicates, cb, root.get("gpa"), 
+            builder.addBetweenIfPresent(Student.Fields.gpa, 
                 request.getGpaMin(), request.getGpaMax());
             
-            PredicateBuilder.addDateRangeIfPresent(predicates, cb, root.get("enrolledDate"), 
+            builder.addDateRangeIfPresent(Student.Fields.enrolledDate, 
                 request.getEnrolledDateFrom(), request.getEnrolledDateTo());
 
             // Add order by rank
-            query.orderBy(cb.asc(root.get("rank")));
+            query.orderBy(cb.asc(root.get(Student.Fields.rank)));
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };

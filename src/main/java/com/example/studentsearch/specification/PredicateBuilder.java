@@ -1,48 +1,59 @@
 package com.example.studentsearch.specification;
 
 import jakarta.persistence.criteria.*;
-import java.util.*;
+import java.util.List;
 import java.time.LocalDate;
-import org.springframework.util.StringUtils;
 
 public class PredicateBuilder {
-    private PredicateBuilder() {} // Prevent instantiation
+    private final List<Predicate> predicates;
+    private final CriteriaBuilder cb;
+    private final Root<?> root;
 
-    public static <T> void addEqualIfPresent(List<Predicate> predicates, CriteriaBuilder cb, Path<T> path, T value) {
+    public PredicateBuilder(List<Predicate> predicates, CriteriaBuilder cb, Root<?> root) {
+        this.predicates = predicates;
+        this.cb = cb;
+        this.root = root;
+    }
+
+    public <T> Path<T> get(String field) {
+        return root.get(field);
+    }
+
+    public void addEqualIfPresent(String field, Object value) {
         if (value != null) {
-            predicates.add(cb.equal(path, value));
+            predicates.add(cb.equal(get(field), value));
         }
     }
 
-    public static void addLikeIfPresent(List<Predicate> predicates, CriteriaBuilder cb, Path<String> path, String value) {
-        if (StringUtils.hasText(value)) {
-            predicates.add(cb.like(cb.lower(path), "%" + value.toLowerCase() + "%"));
+    public void addLikeIfPresent(String field, String value) {
+        if (value != null && !value.isEmpty()) {
+            predicates.add(cb.like(cb.lower(get(field)), "%" + value.toLowerCase() + "%"));
         }
     }
 
-    public static <T> void addInIfPresent(List<Predicate> predicates, Path<T> path, Collection<T> values) {
+    public void addInIfPresent(String field, List<String> values) {
         if (values != null && !values.isEmpty()) {
-            predicates.add(path.in(values));
+            predicates.add(get(field).in(values));
         }
     }
 
-    public static void addBetweenIfPresent(List<Predicate> predicates, CriteriaBuilder cb, Path<Double> path, Double min, Double max) {
+    public void addBetweenIfPresent(String field, Double min, Double max) {
         if (min != null && max != null) {
-            predicates.add(cb.between(path, min, max));
+            predicates.add(cb.between(get(field), min, max));
         } else if (min != null) {
-            predicates.add(cb.greaterThanOrEqualTo(path, min));
+            predicates.add(cb.greaterThanOrEqualTo(get(field), min));
         } else if (max != null) {
-            predicates.add(cb.lessThanOrEqualTo(path, max));
+            predicates.add(cb.lessThanOrEqualTo(get(field), max));
         }
     }
 
-    public static void addDateRangeIfPresent(List<Predicate> predicates, CriteriaBuilder cb, Path<LocalDate> path, LocalDate from, LocalDate to) {
+    public void addDateRangeIfPresent(String field, LocalDate from, LocalDate to) {
         if (from != null && to != null) {
-            predicates.add(cb.between(path, from, to));
+            predicates.add(cb.between(get(field), from, to));
         } else if (from != null) {
-            predicates.add(cb.greaterThanOrEqualTo(path, from));
+            predicates.add(cb.greaterThanOrEqualTo(get(field), from));
         } else if (to != null) {
-            predicates.add(cb.lessThanOrEqualTo(path, to));
+            predicates.add(cb.lessThanOrEqualTo(get(field), to));
         }
     }
 } 

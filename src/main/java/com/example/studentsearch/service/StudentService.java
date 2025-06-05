@@ -4,6 +4,7 @@ import com.example.studentsearch.dto.StudentSearchRequest;
 import com.example.studentsearch.entity.Student;
 import com.example.studentsearch.repository.StudentRepository;
 import com.example.studentsearch.specification.StudentSpecification;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
@@ -18,6 +19,7 @@ public class StudentService {
     }
 
     public List<Student> searchStudents(StudentSearchRequest request) {
-        return repository.findAll(StudentSpecification.build(request));
+        Specification<Student> spec = StudentSpecification.build(request);
+        return repository.findAll(spec);
     }
 } 
