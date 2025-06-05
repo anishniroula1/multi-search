@@ -22,4 +22,8 @@ public class StudentService {
         Specification<Student> spec = StudentSpecification.build(request);
         return repository.findAll(spec);
     }
+
+    public List<Student> getAllStudents() {
+        return repository.findAll();
+    }
 } 
