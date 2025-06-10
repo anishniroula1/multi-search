@@ -4,11 +4,16 @@ import com.example.studentsearch.dto.StudentSearchRequest;
 import com.example.studentsearch.entity.Student;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.jpa.domain.Specification;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 
 import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class StudentSpecificationTest {
 
@@ -45,5 +50,34 @@ class StudentSpecificationTest {
 
         // Verify
         assertNotNull(spec);
+    }
+
+    @Test
+    void testSpecificationWithEmptyCriteria() {
+        // Null request should throw NullPointerException
+        assertThrows(NullPointerException.class, () -> {
+            Specification<Student> spec = StudentSpecification.build(null);
+            CriteriaBuilder cb = mock(CriteriaBuilder.class);
+            CriteriaQuery<?> cq = mock(CriteriaQuery.class);
+            Root<Student> root = mock(Root.class);
+            spec.toPredicate(root, cq, cb);
+        });
+
+        // Empty request (all fields null)
+        StudentSearchRequest emptyRequest = mock(StudentSearchRequest.class);
+        when(emptyRequest.getRank()).thenReturn(null);
+        when(emptyRequest.getName()).thenReturn(null);
+        when(emptyRequest.getCity()).thenReturn(null);
+        when(emptyRequest.getMajors()).thenReturn(null);
+        when(emptyRequest.getGpaMin()).thenReturn(null);
+        when(emptyRequest.getGpaMax()).thenReturn(null);
+        when(emptyRequest.getEnrolledDateFrom()).thenReturn(null);
+        when(emptyRequest.getEnrolledDateTo()).thenReturn(null);
+        Specification<Student> spec = StudentSpecification.build(emptyRequest);
+        CriteriaBuilder cb = mock(CriteriaBuilder.class);
+        CriteriaQuery<?> cq = mock(CriteriaQuery.class);
+        Root<Student> root = mock(Root.class);
+        Predicate pred = spec.toPredicate(root, cq, cb);
+        assertNull(pred, "Predicate should be null for empty criteria");
     }
 }
