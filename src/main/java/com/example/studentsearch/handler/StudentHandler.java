@@ -4,14 +4,10 @@ import com.example.studentsearch.dto.StudentSearchRequest;
 import com.example.studentsearch.entity.Student;
 import com.example.studentsearch.service.StudentService;
 import com.example.studentsearch.validation.ObjectValidator;
-import com.example.studentsearch.validation.ValidationException;
-
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
-
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
@@ -36,11 +32,7 @@ public class StudentHandler {
                 return ServerResponse.ok()
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(students, Student.class);
-            }).onErrorResume(ValidationException.class, e -> 
-            ServerResponse.status(HttpStatus.BAD_REQUEST)
-                .contentType(MediaType.APPLICATION_JSON)
-                .bodyValue(e.getErrors())
-        );
+            });
     }
 
     public Mono<ServerResponse> streamStudents(ServerRequest request) {
