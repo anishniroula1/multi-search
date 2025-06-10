@@ -4,8 +4,6 @@ import com.example.studentsearch.dto.StudentSearchRequest;
 import com.example.studentsearch.entity.Student;
 import com.example.studentsearch.handler.StudentHandler;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -52,7 +50,7 @@ public class StudentRouter {
         @RouterOperation(
             path = "/api/students/all",
             method = RequestMethod.GET,
-            produces = MediaType.APPLICATION_NDJSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE,
             operation = @Operation(
                 operationId = "allStudents",
                 summary = "All students",

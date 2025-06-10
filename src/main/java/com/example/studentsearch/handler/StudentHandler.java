@@ -1,5 +1,6 @@
 package com.example.studentsearch.handler;
 
+import com.example.studentsearch.annotation.Validate;
 import com.example.studentsearch.dto.StudentSearchRequest;
 import com.example.studentsearch.entity.Student;
 import com.example.studentsearch.service.StudentService;
@@ -19,6 +20,7 @@ public class StudentHandler {
         this.service = service;
     }
 
+    @Validate
     public Mono<ServerResponse> searchStudents(ServerRequest request) {
         return request.bodyToMono(StudentSearchRequest.class)
             .flatMap(searchRequest -> {
