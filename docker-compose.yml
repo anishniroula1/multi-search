@@ -3,7 +3,7 @@ version: '3.8'
 services:
   postgres:
     image: postgres:15-alpine
-    container_name: student-search-db
+    container_name: document-search-db
     environment:
       POSTGRES_DB: postgres
       POSTGRES_USER: postgres
@@ -20,7 +20,7 @@ services:
 
   app:
     build: .
-    container_name: student-search-app
+    container_name: document-search-app
     depends_on:
       postgres:
         condition: service_healthy
